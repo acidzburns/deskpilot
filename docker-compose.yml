@@ -1,0 +1,43 @@
+# Runs the whole app: PostgreSQL + Spring Boot API + React frontend.
+#   docker compose up --build
+# Then open http://localhost:3000
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: deskpilot
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d deskpilot"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./api
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/deskpilot
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      DESKPILOT_JWT_SECRET: ${DESKPILOT_JWT_SECRET:-change-me-to-a-long-random-secret-of-32-chars-or-more}
+      DESKPILOT_AI_PROVIDER: ${DESKPILOT_AI_PROVIDER:-mock}
+      DESKPILOT_AI_BASE_URL: ${DESKPILOT_AI_BASE_URL:-https://api.openai.com/v1}
+      DESKPILOT_AI_MODEL: ${DESKPILOT_AI_MODEL:-gpt-4o-mini}
+      DESKPILOT_AI_API_KEY: ${DESKPILOT_AI_API_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+
+  web:
+    build: ./web
+    depends_on:
+      - api
+    ports:
+      - "3000:80"
+
+volumes:
+  db-data:

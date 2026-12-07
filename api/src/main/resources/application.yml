@@ -1,0 +1,34 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: deskpilot-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/deskpilot}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+deskpilot:
+  jwt:
+    # Override in production with an environment variable: DESKPILOT_JWT_SECRET
+    secret: ${DESKPILOT_JWT_SECRET:change-me-to-a-long-random-secret-of-32-chars-or-more}
+    lifetime: PT8H
+  ai:
+    # mock = built-in rules (free, no key). openai = any OpenAI-compatible API.
+    provider: ${DESKPILOT_AI_PROVIDER:mock}
+    base-url: ${DESKPILOT_AI_BASE_URL:https://api.openai.com/v1}
+    api-key: ${DESKPILOT_AI_API_KEY:}
+    model: ${DESKPILOT_AI_MODEL:gpt-4o-mini}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
